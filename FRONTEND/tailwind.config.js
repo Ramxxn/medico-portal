@@ -5,12 +5,12 @@ export default {
     extend: {
       colors: {
         // ── Brand greens (use for bold elements: buttons, links, active states)
-        primary:      '#8BC34A',
-        'primary-dk': '#388E3C',
+        primary:      '#15803d',
+        'primary-dk': '#166534',
 
         // ── Green-tinted backgrounds (use sparingly for page bg, section bg)
         'bg-page':    '#F2F9F1',   // very light — page/section background
-        'bg-card':    '#DDEEDF',   // slightly deeper — card fills, image areas
+        'bg-card':    '#DCFCE7',   // slightly deeper — card fills, image areas
 
         // ── Neutral UI (main palette — white-first design)
         surface:      '#ffffff',
@@ -24,6 +24,9 @@ export default {
         'tx-2':  '#374151',   // body
         'tx-3':  '#6b7280',   // secondary
         'tx-4':  '#9ca3af',   // muted / placeholder
+        'text-primary':   '#111827',
+        'text-secondary': '#374151',
+        'text-muted':     '#9ca3af',
 
         // ── Status
         success:    '#16a34a',
@@ -36,7 +39,7 @@ export default {
         'info-bg':  '#eff6ff',
 
         // legacy alias so old code doesn't break
-        btn: '#8BC34A',
+        btn: '#15803d',
       },
       fontFamily: { sans: ['Outfit', 'sans-serif'] },
       boxShadow: {

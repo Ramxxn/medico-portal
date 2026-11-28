@@ -9,6 +9,72 @@ const MyAppointments = () => {
   const { backendUrl, token, getDoctorsData } = useContext(AppContext)
   const [appointments, setAppointments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [payingId, setPayingId] = useState(null)
+
+  const loadRazorpay = () => new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true)
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+
+  const payAppointment = async (appointment) => {
+    if (!import.meta.env.VITE_RAZORPAY_KEY_ID) {
+      toast.error('Razorpay is not configured')
+      return
+    }
+    setPayingId(appointment._id)
+    try {
+      const loaded = await loadRazorpay()
+      if (!loaded) throw new Error('Unable to load Razorpay Checkout')
+
+      const { data: orderData } = await axios.post(
+        backendUrl + '/api/user/payment-razorpay',
+        { appointmentId: appointment._id },
+        { headers: { token } }
+      )
+      if (!orderData.success) throw new Error(orderData.message)
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: orderData.order.amount,
+        currency: 'INR',
+        name: 'ICRB',
+        description: `Appointment with ${appointment.docData.name}`,
+        order_id: orderData.order.id,
+        prefill: {
+          name: appointment.userData?.name || '',
+          email: appointment.userData?.email || '',
+          contact: appointment.userData?.phone || ''
+        },
+        theme: { color: '#15803d' },
+        handler: async (response) => {
+          try {
+            const { data } = await axios.post(
+              backendUrl + '/api/user/verify-razorpay-payment',
+              { appointmentId: appointment._id, ...response },
+              { headers: { token } }
+            )
+            if (data.success) {
+              toast.success(data.message)
+              getUserAppointments()
+            } else {
+              toast.error(data.message)
+            }
+          } catch (error) {
+            toast.error(error.response?.data?.message || error.message)
+          }
+        }
+      }
+      new window.Razorpay(options).open()
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message)
+    } finally {
+      setPayingId(null)
+    }
+  }
 
   const getUserAppointments = async () => {
     try {
@@ -59,7 +125,7 @@ const MyAppointments = () => {
           {appointments.map((item, i) => (
             <div key={i} className='card p-5 flex flex-col sm:flex-row gap-5'>
               <div className='sm:w-28 flex-shrink-0'>
-                <img src={item.docData.image} alt={item.docData.name} className='w-full h-28 object-contain rounded-lg bg-surface-2' />
+                <img src={item.docData.image} alt={item.docData.name} className='w-28 h-28 max-w-full mx-auto object-cover object-top rounded-full bg-surface-2 ring-2 ring-border' />
               </div>
               <div className='flex-1 min-w-0'>
                 <div className='flex flex-wrap items-start justify-between gap-2 mb-2'>
@@ -83,7 +149,9 @@ const MyAppointments = () => {
                 </div>
                 {!item.cancelled && !item.isCompleted && (
                   <div className='flex flex-wrap gap-2'>
-                    {!item.payment && <button className='btn-primary text-xs px-4 py-2'>Pay Online</button>}
+                    {!item.payment && <button onClick={() => payAppointment(item)} disabled={payingId === item._id} className='btn-primary text-xs px-4 py-2'>
+                      {payingId === item._id ? 'Processing...' : 'Pay Online'}
+                    </button>}
                     <button onClick={() => cancelAppointment(item._id)} className='btn-danger text-xs px-4 py-2'>Cancel Appointment</button>
                   </div>
                 )}

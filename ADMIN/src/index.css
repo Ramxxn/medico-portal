@@ -69,5 +69,5 @@ input:focus, select:focus, textarea:focus {
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .hero-gradient {
-  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 35%, #388E3C 65%, #558B2F 100%);
+  background: linear-gradient(135deg, #14532d 0%, #166534 35%, #15803d 65%, #22c55e 100%);
 }

@@ -6,6 +6,7 @@ dotenv.config();
 import express from "express";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
 
 // <---- Internal config files ---->
 import connectDB from "./config/mongodb.js";
@@ -15,6 +16,7 @@ import connectCloudinary from "./config/cloudinary.js";
 import adminRouter from "./routes/adminRoute.js";
 import doctorRouter from "./routes/doctorRoute.js";
 import userRouter from "./routes/userRoute.js";
+import { razorpayWebhook } from "./controllers/userController.js";
 
 // <---- App Config ---->
 const app = express();
@@ -24,15 +26,21 @@ const port = process.env.PORT || 3000;
 app.set("trust proxy", 1);
 
 // <---- Middleware ---->
+app.post('/api/user/razorpay-webhook', express.raw({ type: 'application/json' }), razorpayWebhook);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(
     cors({
-        origin: process.env.FRONTEND_URL || "*",
+        origin: (origin, callback) => {
+            const allowedOrigins = (process.env.FRONTEND_URL || '').split(',').map(value => value.trim()).filter(Boolean)
+            if (!origin || allowedOrigins.includes(origin)) return callback(null, true)
+            return callback(new Error('Origin not allowed by CORS'))
+        },
         credentials: true,
     })
 );
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
 // Rate Limiter
 const limiter = rateLimit({

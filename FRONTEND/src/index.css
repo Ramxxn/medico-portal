@@ -49,6 +49,9 @@ input:focus, select:focus, textarea:focus {
 
 /* ─── Utility Components ─────────────────────────────────── */
 @layer components {
+  .pagination-button {
+    @apply inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-white px-2 text-sm font-medium text-tx-2 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40;
+  }
 
   /* ── Buttons */
   .btn-primary {

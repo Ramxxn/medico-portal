@@ -87,7 +87,7 @@ const Appointment = () => {
       {/* Doctor Info */}
       <div className='flex flex-col sm:flex-row gap-6 mb-8'>
         <div className='sm:w-52 flex-shrink-0'>
-          <img className='w-full sm:w-52 h-64 object-contain rounded-xl bg-surface-2' src={docInfo.image} alt={docInfo.name} />
+          <img className='w-52 h-52 max-w-full mx-auto object-cover object-top rounded-full bg-surface-2 ring-2 ring-border' src={docInfo.image} alt={docInfo.name} />
         </div>
         <div className='flex-1 card p-6'>
           <div className='flex items-center gap-2 mb-1'>

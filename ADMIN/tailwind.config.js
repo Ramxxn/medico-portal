@@ -4,10 +4,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary:      '#8BC34A',
-        'primary-dk': '#388E3C',
+        primary:      '#15803d',
+        'primary-dk': '#166534',
         'bg-page':    '#F2F9F1',
-        'bg-card':    '#DDEEDF',
+        'bg-card':    '#DCFCE7',
         surface:      '#ffffff',
         'surface-2':  '#f8f9fa',
         'surface-3':  '#f1f3f5',
@@ -17,13 +17,16 @@ export default {
         'tx-2':  '#374151',
         'tx-3':  '#6b7280',
         'tx-4':  '#9ca3af',
+        'text-primary':   '#111827',
+        'text-secondary': '#374151',
+        'text-muted':     '#9ca3af',
         success:    '#16a34a',
         'success-bg':'#f0fdf4',
         error:      '#dc2626',
         'error-bg': '#fef2f2',
         warning:    '#d97706',
         'warning-bg':'#fffbeb',
-        btn: '#8BC34A',
+        btn: '#15803d',
       },
       fontFamily: { sans: ['Outfit', 'sans-serif'] },
       boxShadow: {

@@ -18,7 +18,7 @@ const Navbar = () => {
   const { token, setToken, userData } = useContext(AppContext)
   const [showMenu, setShowMenu] = useState(false)
 
-  const STAFF_PANEL_URL = import.meta.env.VITE_STAFF_PANEL_URL || "http://localhost:5174";
+  const STAFF_PANEL_URL = import.meta.env.VITE_STAFF_PANEL_URL
 
   const logout = () => { setToken(false); localStorage.removeItem('token') }
 
@@ -36,9 +36,11 @@ const Navbar = () => {
                   }`
                 }>{label}</NavLink>
             ))}
-            <a href={STAFF_PANEL_URL} target='_blank' rel="noopener noreferrer" className='ml-2 px-3.5 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-bg-card transition-colors'>
-              Staff Panel
-            </a>
+            {STAFF_PANEL_URL && (
+              <a href={STAFF_PANEL_URL} target='_blank' rel="noopener noreferrer" className='ml-2 px-3.5 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-bg-card transition-colors'>
+                Staff Panel
+              </a>
+            )}
           </nav>
 
           <div className='flex items-center gap-2'>
@@ -91,14 +93,16 @@ const Navbar = () => {
                   `px-4 py-3 text-sm font-medium rounded-lg transition-colors ${isActive ? 'text-primary-dk bg-bg-card' : 'text-tx-3 hover:bg-surface-3 hover:text-tx-1'}`
                 }>{label}</NavLink>
             ))}
-            <a
-              href={STAFF_PANEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-3 text-sm font-medium text-primary border border-primary rounded-lg mt-2 text-center"
-            >
-              Staff Panel
-            </a>
+            {STAFF_PANEL_URL && (
+              <a
+                href={STAFF_PANEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-3 text-sm font-medium text-primary border border-primary rounded-lg mt-2 text-center"
+              >
+                Staff Panel
+              </a>
+            )}
             {!token && <button onClick={() => { navigate('/login'); setShowMenu(false) }} className='mt-2 btn-primary w-full'>Sign In</button>}
           </nav>
         </div>

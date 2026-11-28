@@ -26,7 +26,7 @@ const SOCIALS = [
 ]
 
 const Footer = () => (
-  <footer className='bg-bg-card border-t border-border mt-20'>
+  <footer className='bg-white border-t border-border mt-20'>
 
     {/* Main footer content */}
     <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14'>
@@ -111,10 +111,10 @@ const Footer = () => (
     </div>
 
     {/* Bottom bar */}
-    <div className='border-t border-border bg-bg-page'>
+    <div className='border-t bg-lime-800'>
       <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-2'>
-        <p className='text-xs text-tx-4'>© 2025 ICRB Bio Remedies. All rights reserved.</p>
-        <p className='text-xs text-tx-4'>Empowering natural wellness across India</p>
+        <p className='text-xs text-white'>© 2025 ICRB Bio Remedies. All rights reserved.</p>
+        <p className='text-xs text-white'>Empowering natural wellness across India</p>
       </div>
     </div>
 

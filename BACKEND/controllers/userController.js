@@ -7,6 +7,7 @@ import appointmentModel from '../models/appointmentModel.js'
 import doctorModel from '../models/doctorModel.js'
 import razorpay from 'razorpay'
 import contactModel from '../models/contactModel.js'
+import crypto from 'crypto'
 
 //API TO REGISTER USER
 
@@ -158,7 +159,8 @@ const updateProfile = async (req, res) => {
 
 const bookAppointment = async (req, res) => {
     try {
-        const { userId, docId, slotDate, slotTime } = req.body
+        const { docId, slotDate, slotTime } = req.body
+        const userId = req.userId
 
         const docData = await doctorModel.findById(docId).select('-password')
 
@@ -231,7 +233,7 @@ const cancelAppointment = async (req, res) => {
         const appointmentData = await appointmentModel.findById(appointmentId)
 
         //verify appointment user
-        if (appointmentData.userId !== userId) {
+        if (String(appointmentData.userId) !== String(userId)) {
             return res.json({ success: false, message: 'Unauthorized action' })
         }
 
@@ -257,10 +259,13 @@ const cancelAppointment = async (req, res) => {
 
 
 
-const razorpayInstance = new razorpay({
-    key_id: process.env.RAZORPAY_KEY_ID,
-    key_secret: process.env.RAZORPAY_KEY_SECRET
-})
+const getRazorpayInstance = () => {
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) return null
+    return new razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID,
+        key_secret: process.env.RAZORPAY_KEY_SECRET
+    })
+}
 
 //API TO MAKE PAYMENT OF APPOINTMENT USING RAZORPAY
 const paymentRazorpay = async (req, res) => {
@@ -273,15 +278,31 @@ const paymentRazorpay = async (req, res) => {
         if (!appointmentData || appointmentData.cancelled) {
             return res.json({ success: false, message: 'Appointment cancelled or not found' })
         }
+        if (String(appointmentData.userId) !== String(req.userId)) {
+            return res.status(403).json({ success: false, message: 'Unauthorized action' })
+        }
+        if (appointmentData.payment) {
+            return res.json({ success: false, message: 'Appointment is already paid' })
+        }
+        if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+            return res.status(503).json({ success: false, message: 'Razorpay is not configured' })
+        }
 
         // option for payment
         const options = {
-            amount: appointmentData.amount * 100,
-            currency: process.env.CURRANCY,
-            receipt: appointmentId,
+            amount: Math.round(Number(appointmentData.amount) * 100),
+            currency: 'INR',
+            receipt: `appt_${appointmentId}`,
+            notes: { appointmentId: String(appointmentId), userId: req.userId }
+        }
+        if (!options.amount || options.amount < 100) {
+            return res.json({ success: false, message: 'Invalid appointment amount' })
         }
         // order Details
+        const razorpayInstance = getRazorpayInstance()
+        if (!razorpayInstance) return res.status(503).json({ success: false, message: 'Razorpay is not configured' })
         const order = await razorpayInstance.orders.create(options)
+        await appointmentModel.findByIdAndUpdate(appointmentId, { razorpayOrderId: order.id })
         res.json({ success: true, order })
 
     } catch (error) {
@@ -291,6 +312,76 @@ const paymentRazorpay = async (req, res) => {
 
 }
 
+const verifyRazorpayPayment = async (req, res) => {
+    try {
+        const { appointmentId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body
+        if (!appointmentId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+            return res.status(400).json({ success: false, message: 'Missing payment verification details' })
+        }
+
+        const appointment = await appointmentModel.findById(appointmentId)
+        if (!appointment || appointment.cancelled) {
+            return res.status(404).json({ success: false, message: 'Appointment not found' })
+        }
+        if (String(appointment.userId) !== String(req.userId)) {
+            return res.status(403).json({ success: false, message: 'Unauthorized action' })
+        }
+        if (appointment.razorpayOrderId !== razorpay_order_id) {
+            return res.status(400).json({ success: false, message: 'Payment order mismatch' })
+        }
+
+        const expectedSignature = crypto
+            .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+            .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+            .digest('hex')
+
+        if (expectedSignature.length !== razorpay_signature.length ||
+            !crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(razorpay_signature))) {
+            return res.status(400).json({ success: false, message: 'Payment verification failed' })
+        }
+
+        await appointmentModel.findByIdAndUpdate(appointmentId, {
+            payment: true,
+            razorpayPaymentId: razorpay_payment_id
+        })
+        res.json({ success: true, message: 'Payment verified successfully' })
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ success: false, message: 'Payment verification failed' })
+    }
+}
+
+const razorpayWebhook = async (req, res) => {
+    try {
+        const signature = req.headers['x-razorpay-signature']
+        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET
+        if (!signature || !webhookSecret) return res.status(400).send('Webhook not configured')
+
+        const expectedSignature = crypto.createHmac('sha256', webhookSecret).update(req.body).digest('hex')
+        if (expectedSignature.length !== signature.length ||
+            !crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature))) {
+            return res.status(400).send('Invalid webhook signature')
+        }
+
+        const event = JSON.parse(req.body.toString())
+        if (event.event === 'payment.captured') {
+            const payment = event.payload?.payment?.entity
+            const notes = payment?.notes || {}
+            if (notes.appointmentId) {
+                await appointmentModel.findByIdAndUpdate(notes.appointmentId, {
+                    payment: true,
+                    razorpayOrderId: payment.order_id || '',
+                    razorpayPaymentId: payment.id || ''
+                })
+            }
+        }
+        res.json({ success: true })
+    } catch (error) {
+        console.error(error)
+        res.status(500).send('Webhook processing failed')
+    }
+}
 
 
-export { registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment, paymentRazorpay, submitContactRequest }
+
+export { registerUser, loginUser, getProfile, updateProfile, bookAppointment, listAppointment, cancelAppointment, paymentRazorpay, verifyRazorpayPayment, razorpayWebhook, submitContactRequest }

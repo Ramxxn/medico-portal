@@ -21,8 +21,28 @@ const changeAvailablity = async (req, res) => {
 
 const doctorList = async (req, res) => {
     try {
-        const doctors = await doctorModel.find({}).select(['-password', '-email'])
-        res.json({ success: true, doctors })
+        const page = Math.max(parseInt(req.query.page, 10) || 1, 1)
+        const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 100)
+        const query = {}
+        if (req.query.speciality) query.speciality = { $regex: req.query.speciality, $options: 'i' }
+        if (req.query.search) {
+            const search = req.query.search.trim()
+            query.$or = [
+                { name: { $regex: search, $options: 'i' } },
+                { speciality: { $regex: search, $options: 'i' } },
+                { 'address.line1': { $regex: search, $options: 'i' } },
+                { 'address.line2': { $regex: search, $options: 'i' } }
+            ]
+        }
+        const [doctors, total] = await Promise.all([
+            doctorModel.find(query).select(['-password', '-email']).skip((page - 1) * limit).limit(limit),
+            doctorModel.countDocuments(query)
+        ])
+        res.json({
+            success: true,
+            doctors,
+            pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
+        })
     } catch (error) {
         console.log(error);
         res.json({ success: false, message: error.message });

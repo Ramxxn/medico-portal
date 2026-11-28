@@ -168,7 +168,7 @@ Create a `.env` file in the `BACKEND` directory with the following variables:
 PORT=3000
 
 # Database
-MONGODB_URI=mongodb://localhost:27017/icrb
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
 
 # JWT Secret
 JWT_SECRET=your_jwt_secret_key_here
@@ -191,7 +191,7 @@ CURRENCY=INR
 Create a `.env` file in both `FRONTEND` and `ADMIN` directories:
 
 ```env
-VITE_BACKEND_URL=http://localhost:3000
+VITE_BACKEND_URL=https://api.example.com
 ```
 
 ### Installation Steps
@@ -226,9 +226,9 @@ VITE_BACKEND_URL=http://localhost:3000
    ```
 
 The applications will be available at:
-- Backend API: `http://localhost:3000`
-- Frontend: `http://localhost:5173` (default Vite port)
-- Admin Panel: `http://localhost:5174` (or next available port)
+- Backend API: configure `PORT` and deploy the API to a hosted HTTPS URL
+- Frontend: run Vite locally or deploy the built frontend
+- Admin Panel: run Vite locally or deploy the built admin panel
 
 ## 📡 API Endpoints
 

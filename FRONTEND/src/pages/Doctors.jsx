@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
 import { HiOutlineSearch, HiOutlineX, HiOutlineAdjustments } from 'react-icons/hi'
+import Pagination from '../components/Pagination'
 
 const SPECIALITIES = [
   'General Physician (GP)', 'Psychologist', 'Yogatherapist', 'Physiotherapist',
@@ -15,6 +16,8 @@ const Doctors = () => {
   const [search, setSearch] = useState('')
   const [filterDoc, setFilterDoc] = useState([])
   const [showFilter, setShowFilter] = useState(false)
+  const [page, setPage] = useState(1)
+  const pageSize = 8
 
   const applyFilter = useCallback(() => {
     let result = doctors
@@ -32,6 +35,17 @@ const Doctors = () => {
   }, [doctors, speciality, search])
 
   useEffect(() => { applyFilter() }, [applyFilter])
+  useEffect(() => { setPage(1) }, [speciality, search])
+
+  const totalPages = Math.ceil(filterDoc.length / pageSize)
+  const paginatedDoctors = filterDoc.slice((page - 1) * pageSize, page * pageSize)
+  useEffect(() => {
+    if (page > Math.max(totalPages, 1)) setPage(Math.max(totalPages, 1))
+  }, [page, totalPages])
+  const changePage = (nextPage) => {
+    setPage(nextPage)
+    document.getElementById('doctor-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <div className='page'>
@@ -90,7 +104,7 @@ const Doctors = () => {
         </aside>
 
         {/* Results */}
-        <div className='flex-1'>
+        <div id='doctor-results' className='flex-1 scroll-mt-20'>
           <p className='text-sm text-text-muted mb-4'>
             {filterDoc.length} practitioner{filterDoc.length !== 1 ? 's' : ''} found
             {speciality ? ` in ${speciality}` : ''}
@@ -106,15 +120,16 @@ const Doctors = () => {
               </button>
             </div>
           ) : (
-            <div className='grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
-              {filterDoc.map(item => (
+            <>
+            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
+              {paginatedDoctors.map(item => (
                 <div
                   key={item._id}
                   onClick={() => { navigate(`/appointment/${item._id}`); scrollTo(0, 0) }}
                   className='card-hover cursor-pointer overflow-hidden group'
                 >
-                  <div className='bg-surface-2 h-44 flex items-end justify-center overflow-hidden'>
-                    <img className='h-full w-full object-contain group-hover:scale-105 transition-transform duration-500' src={item.image} alt={item.name} loading='lazy' />
+                  <div className='bg-surface-2 aspect-[4/3] sm:h-44 flex items-center justify-center p-4 overflow-hidden'>
+                    <img className='aspect-square h-full max-h-full w-auto rounded-full object-cover object-top ring-2 ring-white shadow-card group-hover:scale-105 transition-transform duration-500' src={item.image} alt={item.name} loading='lazy' />
                   </div>
                   <div className='p-4'>
                     <div className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${item.available ? 'text-success' : 'text-error'}`}>
@@ -128,6 +143,8 @@ const Doctors = () => {
                 </div>
               ))}
             </div>
+            {React.createElement(Pagination, { currentPage: page, totalPages, onPageChange: changePage })}
+            </>
           )}
         </div>
       </div>
