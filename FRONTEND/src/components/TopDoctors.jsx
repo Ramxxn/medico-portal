@@ -3,33 +3,69 @@ import { useNavigate } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
 import { HiOutlineArrowRight } from 'react-icons/hi'
 
+
+
+
 const DoctorCard = ({ item }) => {
   const navigate = useNavigate()
+
   return (
     <div
-      onClick={() => { navigate(`/appointment/${item._id}`); scrollTo(0, 0) }}
-      className='card-hover cursor-pointer overflow-hidden group'
+      onClick={() => {
+        navigate(`/appointment/${item._id}`)
+        scrollTo(0, 0)
+      }}
+      className="group relative cursor-pointer bg-white rounded-3xl
+      border border-gray-200 p-4 text-center
+      shadow-sm hover:shadow-lg hover:-translate-y-1
+      transition-all duration-300 w-full"
     >
-      <div className='bg-surface-2 h-44 flex items-end justify-center overflow-hidden'>
+      <span className={`absolute top-3 right-3 z-10 text-[10px]
+        font-semibold px-3 py-1 rounded-full ${
+          item.available
+            ? 'bg-green-50 text-green-700'
+            : 'bg-gray-100 text-gray-500'
+        }`}>
+        {item.available ? 'Available' : 'Unavailable'}
+      </span>
+
+      <div className="relative mx-auto w-36 h-36 sm:w-40 sm:h-40
+        md:w-44 md:h-44 rounded-full overflow-hidden
+        bg-gray-100 border-2 border-gray-200
+        group-hover:border-green-500 transition-all duration-300">
+
         <img
-          className='h-full w-full object-contain group-hover:scale-105 transition-transform duration-500'
           src={item.image}
           alt={item.name}
-          loading='lazy'
+          loading="lazy"
+          className="w-full h-full object-contain
+          group-hover:scale-105 transition-transform duration-500"
         />
+
+        <span className={`absolute bottom-2 right-2 w-4 h-4
+          rounded-full border-[3px] border-white
+          ${item.available ? 'bg-green-500' : 'bg-red-500'}`}>
+        </span>
       </div>
-      <div className='p-4'>
-        <div className={`flex items-center gap-1.5 text-xs font-medium mb-2 ${item.available ? 'text-success' : 'text-error'}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${item.available ? 'bg-success' : 'bg-error'}`}></span>
-          {item.available ? 'Available' : 'Unavailable'}
-        </div>
-        <p className='font-semibold text-text-primary text-sm leading-tight'>{item.name}</p>
-        <p className='text-text-muted text-xs mt-0.5'>{item.speciality}</p>
-        {item.fees && <p className='text-primary text-xs font-medium mt-2'>₹{item.fees} / session</p>}
+
+      <div className="mt-3">
+        <h3 className="text-sm sm:text-base font-semibold
+          text-gray-800 truncate">
+          {item.name}
+        </h3>
+
+        <p className="text-[11px] sm:text-xs text-gray-500 mt-1 truncate">
+          {item.speciality}
+        </p>
+
       </div>
+
     </div>
   )
 }
+
+
+
 
 const TopDoctors = () => {
   const navigate = useNavigate()
@@ -44,14 +80,14 @@ const TopDoctors = () => {
         </div>
         <button
           onClick={() => { navigate('/doctors'); scrollTo(0, 0) }}
-          className='hidden sm:flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-dark transition-colors'
+          className='hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg text-sm font-medium text-primary hover:text-primary-dark hover:scale-95 hover:bg-gray-100 transition-transform'
         >
           View all <HiOutlineArrowRight className='w-4 h-4' />
         </button>
       </div>
 
       <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4'>
-        {doctors.slice(0, 10).map(item => <DoctorCard key={item._id} item={item} />)}
+        {doctors.slice(0, 5).map(item => <DoctorCard key={item._id} item={item} />)}
       </div>
 
       <div className='text-center mt-8 sm:hidden'>
