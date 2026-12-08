@@ -111,12 +111,18 @@ const Footer = () => (
     </div>
 
     {/* Bottom bar */}
-    <div className='border-t bg-lime-800'>
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-2'>
-        <p className='text-xs text-white'>© 2025 ICRB Bio Remedies. All rights reserved.</p>
-        <p className='text-xs text-white'>Empowering natural wellness across India</p>
-      </div>
-    </div>
+    
+<div className='border-t border-white/10 bg-[#173D2B]'>
+  <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-4 text-center sm:text-left'>
+    <p className='text-xs text-green-100/80'>
+      © 2025 ICRB Bio Remedies. All rights reserved.
+    </p>
+    <p className='text-xs text-green-100/80'>
+      Empowering wellness across India
+    </p>
+  </div>
+</div>
+
 
   </footer>
 )

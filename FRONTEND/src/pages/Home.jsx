@@ -35,17 +35,23 @@ const Home = () => (
           We're redefining wellness by making natural healthcare accessible, trusted, and personalized.
         </p>
       </div>
-      <div className='grid sm:grid-cols-2 lg:grid-cols-4 gap-5'>
+
+      <div className='flex gap-4 overflow-x-auto pb-4 scrollbar-hide sm:grid sm:grid-cols-2 lg:grid-cols-4'>
         {WHY_US.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className='card-hover p-6'>
-            <div className='w-10 h-10 rounded-lg bg-primary-light flex items-center justify-center mb-4'>
-              <Icon className='w-5 h-5 text-primary' />
+          <div key={title} className='card-hover p-4 sm:p-6 flex-shrink-0 w-[220px] sm:w-auto'>
+            <div className='w-9 h-9 rounded-lg bg-primary-light flex items-center justify-center mb-3'>
+              <Icon className='w-4 h-4 text-primary' />
             </div>
-            <h3 className='font-semibold text-text-primary mb-2'>{title}</h3>
-            <p className='text-sm text-text-secondary leading-relaxed'>{desc}</p>
+            <h3 className='font-semibold text-text-primary text-sm mb-2'>
+              {title}
+            </h3>
+            <p className='text-xs sm:text-sm text-text-secondary leading-relaxed'>
+              {desc}
+            </p>
           </div>
         ))}
       </div>
+
     </section>
 
     <Banner />
