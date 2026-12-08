@@ -15,7 +15,7 @@ const Header = () => {
 
   return (
     <main className="w-full">
-      <section className="relative mx-auto h-[24vh] min-h-[220px] max-h-[270px] overflow-hidden rounded-xl border border-[#e5e9e7] bg-[#f3f5f8] sm:h-[380px] sm:min-h-[380px] sm:max-h-none md:h-[420px] lg:h-[450px] md:max-w-[1440px]">
+      <section className="relative mx-auto h-[28vh] min-h-[220px] max-h-[270px] overflow-hidden rounded-xl border border-[#e5e9e7] bg-[#f3f5f8] sm:h-[380px] sm:min-h-[380px] sm:max-h-none md:h-[420px] lg:h-[450px] md:max-w-[1440px]">
 
         {/* Background wave */}
         <svg
@@ -35,7 +35,7 @@ const Header = () => {
 
           {/* Left content */}
           <div className="relative z-30 max-w-[430px] py-0 sm:py-2">
-            <h1 className="text-[17px] font-bold leading-[1.12] tracking-tight text-[#183b2a] sm:text-[40px] md:text-[44px] lg:text-[46px]">
+            <h1 className="text-[20px] font-bold leading-[1.12] tracking-tight text-[#183b2a] sm:text-[40px] md:text-[44px] lg:text-[46px]">
               Medical Portal
               <br />
               Simplified For
@@ -43,7 +43,7 @@ const Header = () => {
               Everyone
             </h1>
 
-            <p className="mt-1 max-w-[350px] text-[9px] leading-3 text-[#68766d] sm:mt-3 sm:text-sm sm:leading-6">
+            <p className="mt-1 max-w-[350px] text-[10px] leading-3 text-[#68766d] sm:mt-3 sm:text-sm sm:leading-6">
               Quality healthcare made simple and accessible for everyone.
               Connect with trusted professionals for your everyday health needs.
             </p>
@@ -58,7 +58,7 @@ const Header = () => {
           </div>
 
           {/* Right doctor image */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-[58%] sm:w-[60%] md:w-[62%] lg:w-[60%]">
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-[58%] sm:w-[60%] md:w-[64%] lg:w-[60%]">
             <img
               src="/images/heroSection/doctor-hero.png"
               alt="Smiling female doctor"
