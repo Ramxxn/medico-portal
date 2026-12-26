@@ -13,7 +13,7 @@ const ADMIN_LINKS = [
   { to: '/add-doctor', label: 'Add Practitioner', icon: HiOutlinePlusCircle },
   { to: '/doctor-list', label: 'Practitioners', icon: HiOutlineUserGroup },
   { to: '/contact-requests', label: 'Support Requests', icon: HiOutlineMail },
-  { to: '/blog-manager', label: 'Blog Manager', icon: HiOutlineDocumentText },
+  { to: '/articles', label: 'Articles', icon: HiOutlineDocumentText },
 ]
 
 const DOCTOR_LINKS = [

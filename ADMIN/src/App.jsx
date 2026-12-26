@@ -4,7 +4,7 @@ import { ToastContainer } from 'react-toastify';
 import { AdminContext } from './context/AdminContext';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Admin/Dashboard'
 import AllAppointments from './pages/Admin/AllAppointments';
 import AddDoctor from './pages/Admin/AddDoctor';
@@ -14,7 +14,7 @@ import DoctorDashboard from './pages/Doctor/DoctorDashboard';
 import DoctorAppointment from './pages/Doctor/DoctorAppointment';
 import DoctorProfile from './pages/Doctor/DoctorProfile';
 import ContactUsList from './pages/Admin/ContactUsList';
-import BlogManager from './pages/Admin/BlogManager';
+import ArticleManager from './pages/Admin/ArticleManager';
 
 const App = () => {
 
@@ -35,7 +35,8 @@ const App = () => {
           <Route path='/add-doctor' element={<AddDoctor />} />
           <Route path='/doctor-list' element={<DoctorsList />} />
           <Route path="/contact-requests" element={<ContactUsList />} />
-          <Route path='/blog-manager' element={<BlogManager />} />
+          <Route path='/articles' element={<ArticleManager />} />
+          <Route path='/blog-manager' element={<Navigate to='/articles' replace />} />
 
           {/* DOCTORS ROUTESS */}
           <Route path='/doctor-dashboard' element={<DoctorDashboard />} />

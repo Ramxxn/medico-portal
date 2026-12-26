@@ -17,6 +17,7 @@ import adminRouter from "./routes/adminRoute.js";
 import doctorRouter from "./routes/doctorRoute.js";
 import userRouter from "./routes/userRoute.js";
 import { razorpayWebhook } from "./controllers/userController.js";
+import { publishScheduledArticles } from "./controllers/articleController.js";
 
 // <---- App Config ---->
 const app = express();
@@ -75,6 +76,10 @@ const startServer = async () => {
     try {
         await connectDB();
         connectCloudinary();
+        await publishScheduledArticles();
+        setInterval(() => {
+            publishScheduledArticles().catch(error => console.error("Unable to publish scheduled articles:", error));
+        }, 60 * 1000).unref();
 
         app.listen(port, () => {
             console.log(`Server started on port ${port}`);
