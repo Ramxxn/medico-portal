@@ -69,10 +69,10 @@ const About = () => (
       </div>
     </div>
 
-    <div className='hero-gradient rounded-2xl p-10 text-center text-white'>
+    <div className='hero-gradient rounded-2xl p-10 border-2 border-b-green-800 text-center'>
       <h2 className='text-2xl font-bold mb-3'>Ready to Begin Your Wellness Journey?</h2>
-      <p className='text-white/70 mb-6 max-w-md mx-auto text-sm'>Join thousands of patients who have discovered the power of natural healing with ICRB.</p>
-      <Link to='/doctors' className='inline-block bg-white text-gray-900 font-semibold px-8 py-3 rounded-lg text-sm hover:bg-gray-100 transition-colors'>
+      <p className='text-gray-600 mb-6 max-w-md mx-auto text-sm'>Join thousands of patients who have discovered the power of natural healing with ICRB.</p>
+      <Link to='/doctors' className='inline-block bg-green-700 text-white font-semibold px-8 py-3 rounded-lg text-sm hover:scale-95 transition-all'>
         Find a Practitioner
       </Link>
     </div>

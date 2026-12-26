@@ -33,7 +33,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
     cors({
         origin: (origin, callback) => {
-            const allowedOrigins = (process.env.FRONTEND_URL || '').split(',').map(value => value.trim()).filter(Boolean)
+            const allowedOrigins = (process.env.FRONTEND_URL || process.env.ADMIN_URL || '').split(',').map(value => value.trim()).filter(Boolean)
             if (!origin || allowedOrigins.includes(origin)) return callback(null, true)
             return callback(new Error('Origin not allowed by CORS'))
         },

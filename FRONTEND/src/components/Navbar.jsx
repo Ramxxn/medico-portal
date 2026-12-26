@@ -26,7 +26,7 @@ const Navbar = () => {
     <header className='sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-border shadow-card'>
       <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
         <div className='flex justify-between items-center h-16'>
-          <img onClick={() => navigate('/')} className='h-9 w-auto cursor-pointer' src={assets.logo} alt='ICRB' />
+          <img onClick={() => navigate('/')} className='h-14 w-auto cursor-pointer' src={assets.logo} alt='ICRB' />
 
           <nav className='hidden lg:flex items-center gap-0.5'>
             {NAV_LINKS.map(({ to, label }) => (
