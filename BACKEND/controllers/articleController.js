@@ -173,4 +173,28 @@ const publishScheduledArticles = async () => {
     )
 }
 
-export { listArticles, createArticle, updateArticle, deleteArticle, uploadArticleMedia, publishScheduledArticles }
+const listPublishedArticles = async (req, res) => {
+    try {
+        
+        await publishScheduledArticles()
+
+        const articles = await articleModel
+            .find({ status: 'Published' })
+            .select('title slug category author excerpt image publishAt createdAt')
+            .sort({ publishAt: -1 })
+
+        res.json({
+            success: true,
+            articles
+        })
+    } catch (error) {
+        console.error(error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Unable to load published articles.'
+        })
+    }
+}
+
+export { listArticles, createArticle, updateArticle, deleteArticle, uploadArticleMedia, publishScheduledArticles, listPublishedArticles }
