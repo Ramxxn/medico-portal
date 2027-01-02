@@ -24,7 +24,6 @@ const Articles = () => {
       setLoading(true)
       setError('')
       const data = await fetchArticles()
-      console.log(data);
 
       setArticles(Array.isArray(data) ? data : [])
       setCurrentPage(1)

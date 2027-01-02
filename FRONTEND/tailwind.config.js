@@ -41,7 +41,10 @@ export default {
         // legacy alias so old code doesn't break
         btn: '#15803d',
       },
-      fontFamily: { sans: ['Outfit', 'sans-serif'] },
+      fontFamily: {
+        sans: ['Outfit', 'sans-serif'],
+        serif: ['Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif']
+      },
       boxShadow: {
         card:       '0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04)',
         'card-hover':'0 6px 20px 0 rgb(0 0 0 / 0.08), 0 2px 6px -1px rgb(0 0 0 / 0.04)',

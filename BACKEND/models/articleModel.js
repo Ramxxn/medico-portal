@@ -6,6 +6,11 @@ const articleSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    subtitle: {
+        type: String,
+        default: '',
+        trim: true
+    },
     slug: {
         type: String,
         required: true,
@@ -28,11 +33,39 @@ const articleSchema = new mongoose.Schema({
         default: '',
         trim: true
     },
+    authorRole: {
+        type: String,
+        default: '',
+        trim: true
+    },
+    authorImage: {
+        type: String,
+        default: ''
+    },
     publishAt: {
         type: Date,
         default: null
     },
     excerpt: {
+        type: String,
+        default: '',
+        trim: true
+    },
+    readingTime: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    tags: [{
+        type: String,
+        trim: true
+    }],
+    seoTitle: {
+        type: String,
+        default: '',
+        trim: true
+    },
+    seoDescription: {
         type: String,
         default: '',
         trim: true

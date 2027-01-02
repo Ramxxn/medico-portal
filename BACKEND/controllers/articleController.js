@@ -38,7 +38,11 @@ const articleHtmlOptions = {
 }
 
 const prepareArticle = (body) => {
-    const { title, slug, category, author, excerpt, content, image, status, publishAt } = body
+    const {
+        title, slug, subtitle, category, author, authorRole, authorImage,
+        excerpt, content, image, status, publishAt, readingTime, tags,
+        seoTitle, seoDescription
+    } = body
 
     if (!title?.trim() || !slug?.trim()) {
         return { error: 'Article title and slug are required.' }
@@ -62,20 +66,30 @@ const prepareArticle = (body) => {
             return { error: 'Choose a future date and time to schedule this article.' }
         }
     } else if (status === 'Published') {
-        scheduledDate = new Date()
+        scheduledDate = publishAt ? new Date(publishAt) : new Date()
+        if (Number.isNaN(scheduledDate.getTime())) scheduledDate = new Date()
     }
 
     return {
         value: {
             title: title.trim(),
             slug: slug.trim().toLowerCase(),
+            subtitle: subtitle?.trim() || '',
             category: category?.trim() || '',
             author: author?.trim() || '',
+            authorRole: authorRole?.trim() || '',
+            authorImage: authorImage || '',
             excerpt: excerpt?.trim() || '',
             content: sanitizeHtml(content || '', articleHtmlOptions),
             image: image || '',
             status,
-            publishAt: scheduledDate
+            publishAt: scheduledDate,
+            readingTime: Math.max(0, Number(readingTime) || 0),
+            tags: Array.isArray(tags)
+                ? tags.map(tag => String(tag).trim()).filter(Boolean).slice(0, 12)
+                : [],
+            seoTitle: seoTitle?.trim() || '',
+            seoDescription: seoDescription?.trim() || ''
         }
     }
 }
@@ -180,7 +194,7 @@ const listPublishedArticles = async (req, res) => {
 
         const articles = await articleModel
             .find({ status: 'Published' })
-            .select('title slug category author excerpt image publishAt createdAt')
+            .select('title slug subtitle category author authorRole authorImage excerpt image publishAt readingTime tags createdAt')
             .sort({ publishAt: -1 })
 
         res.json({

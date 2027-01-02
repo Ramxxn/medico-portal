@@ -11,7 +11,9 @@ import { AdminContext } from '../../context/AdminContext'
 import './ArticleManager.css'
 
 const emptyForm = {
-  title: '', slug: '', category: '', author: '', publishAt: '', excerpt: '', content: '', image: ''
+  title: '', slug: '', subtitle: '', category: '', author: '', authorRole: '', authorImage: '',
+  publishAt: '', excerpt: '', content: '', image: '', readingTime: '', tags: '',
+  seoTitle: '', seoDescription: ''
 }
 
 const slugify = (value) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -27,12 +29,19 @@ const toLocalDateTime = (date) => {
 const articleToForm = (article) => ({
   title: article.title || '',
   slug: article.slug || '',
+  subtitle: article.subtitle || '',
   category: article.category || '',
   author: article.author || '',
+  authorRole: article.authorRole || '',
+  authorImage: article.authorImage || '',
   publishAt: toLocalDateTime(article.publishAt),
   excerpt: article.excerpt || '',
   content: article.content || '',
-  image: article.image || ''
+  image: article.image || '',
+  readingTime: article.readingTime || '',
+  tags: Array.isArray(article.tags) ? article.tags.join(', ') : '',
+  seoTitle: article.seoTitle || '',
+  seoDescription: article.seoDescription || ''
 })
 
 const formatDate = (date) => {
@@ -279,7 +288,11 @@ const ArticleManager = () => {
     const payload = {
       ...form,
       status,
-      publishAt: status === 'Scheduled' ? new Date(form.publishAt).toISOString() : null
+      publishAt: status === 'Scheduled' || status === 'Published'
+        ? (form.publishAt ? new Date(form.publishAt).toISOString() : null)
+        : null,
+      readingTime: Number(form.readingTime) || 0,
+      tags: form.tags.split(',').map(tag => tag.trim()).filter(Boolean)
     }
     setSaving(true)
     try {
@@ -405,6 +418,11 @@ const ArticleManager = () => {
             </label>
 
             <label className='block text-sm'>
+              <span className='mb-1 block font-medium text-tx-2'>Subtitle</span>
+              <input className='input' value={form.subtitle} onChange={(event) => updateForm('subtitle', event.target.value)} maxLength={220} placeholder='An elegant supporting line' />
+            </label>
+
+            <label className='block text-sm'>
               <span className='mb-1 block font-medium text-tx-2'>URL slug <span className='text-error'>*</span></span>
               <div className='flex min-w-0 items-center rounded-lg border border-border bg-surface-2 px-3'>
                 <span className='shrink-0 text-xs text-tx-4'>/articles/</span>
@@ -430,12 +448,42 @@ const ArticleManager = () => {
                 <span className='mb-1 block font-medium text-tx-2'>Author</span>
                 <input className='input' value={form.author} onChange={(event) => updateForm('author', event.target.value)} maxLength={100} placeholder='Author name' />
               </label>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>Author role</span>
+                <input className='input' value={form.authorRole} onChange={(event) => updateForm('authorRole', event.target.value)} maxLength={100} placeholder='e.g. Wellness Editor' />
+              </label>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>Author image URL</span>
+                <input className='input' value={form.authorImage} onChange={(event) => updateForm('authorImage', event.target.value)} type='url' placeholder='https://...' />
+              </label>
+            </div>
+
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>Reading time (minutes)</span>
+                <input className='input' value={form.readingTime} onChange={(event) => updateForm('readingTime', event.target.value)} type='number' min='0' max='120' />
+              </label>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>Tags</span>
+                <input className='input' value={form.tags} onChange={(event) => updateForm('tags', event.target.value)} placeholder='wellness, nutrition, sleep' />
+              </label>
             </div>
 
             <label className='block text-sm'>
               <span className='mb-1 block font-medium text-tx-2'>Short description</span>
               <textarea className='input min-h-[88px] resize-y' value={form.excerpt} onChange={(event) => updateForm('excerpt', event.target.value)} maxLength={500} placeholder='A concise summary for readers and search results.' />
             </label>
+
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>SEO title</span>
+                <input className='input' value={form.seoTitle} onChange={(event) => updateForm('seoTitle', event.target.value)} maxLength={60} placeholder='Search title' />
+              </label>
+              <label className='block text-sm'>
+                <span className='mb-1 block font-medium text-tx-2'>SEO description</span>
+                <textarea className='input min-h-24 resize-y' value={form.seoDescription} onChange={(event) => updateForm('seoDescription', event.target.value)} maxLength={160} placeholder='Search description' />
+              </label>
+            </div>
 
             <div>
               <span className='mb-1 block text-sm font-medium text-tx-2'>Article content</span>
