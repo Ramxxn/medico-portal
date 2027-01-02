@@ -1,71 +1,3 @@
-// import React from 'react'
-// import { Link } from 'react-router-dom'
-// import { HiOutlineArrowRight } from 'react-icons/hi'
-
-// const Articles = () => {
-
-//   const [articles, setArticles] = useState([])
-//   const [loading, setLoading] = useState(true)
-//   const [error, setError] = useState('')
-
-//   const getArticles = async () => {
-//     try {
-//       const data = await fetchAticles()
-//       console.log(data);
-
-//       setArticles(data)
-//     } catch (error) {
-//       setError(
-//         error.response?.data?.message ||
-//         error.message ||
-//         'Something went wrong'
-//       )
-//     } finally {
-//       setLoading(false)
-//     }
-//   }
-
-//   return (
-//     <div className='page'>
-//       <nav className='mb-6 flex items-center gap-2 text-xs text-tx-3'>
-//         <Link to='/' className='hover:text-primary transition-colors'>Home</Link>
-//         <span>/</span>
-//         <span className='text-tx-2'>Articles</span>
-//       </nav>
-
-//       <div className='text-center mb-10'>
-//         <p className='section-label mb-2'>Knowledge Hub</p>
-//         <h1 className='text-3xl md:text-4xl font-semibold text-tx-1'>Editorial content will appear here</h1>
-//         <p className='mt-4 text-sm md:text-base text-tx-2 max-w-2xl mx-auto'>Our blog library is managed from the admin dashboard so fresh articles can be published, scheduled, and previewed with ease.</p>
-//       </div>
-
-//       <div className='rounded-lg border border-border bg-white p-8 text-center shadow-card'>
-//         <h2 className='text-xl font-semibold text-tx-1'>No public articles yet</h2>
-//         <p className='mt-3 text-sm text-tx-2 max-w-lg mx-auto'>New articles will appear here once they are published from the admin panel.</p>
-//         <Link to='/services' className='mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white'>Explore services <HiOutlineArrowRight className='w-4 h-4' /></Link>
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default Articles
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -96,7 +28,7 @@ const Articles = () => {
 
       setArticles(Array.isArray(data) ? data : [])
       setCurrentPage(1)
-    } catch (err) {      
+    } catch (err) {
       setError(
         err.response?.data?.message ||
         err.message ||
@@ -242,102 +174,61 @@ const Articles = () => {
 
       {!loading && !error && articles.length > 0 && (
         <>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-tx-2">
-              Showing{' '}
-              <span className="font-semibold text-tx-1">
-                {startIndex + 1}–{Math.min(
-                  startIndex + ARTICLES_PER_PAGE,
-                  articles.length
-                )}
-              </span>{' '}
-              of{' '}
-              <span className="font-semibold text-tx-1">
-                {articles.length}
-              </span>{' '}
-              articles
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-6">
             {currentArticles.map((article) => (
-              <article
+              <Link
                 key={article._id || article.id}
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                to={`/articles/${article.slug}`}
+                className="group overflow-hidden rounded-xl border border-border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 {article.image ? (
-                  <Link
-                    to={`/articles/${article.slug}`}
-                    aria-label={`Read ${article.title}`}
-                    className="block overflow-hidden bg-gray-100"
-                  >
+                  <div className="h-44 overflow-hidden bg-gray-100 sm:h-48">
                     <img
                       src={article.image}
                       alt={article.title || 'Article image'}
                       loading="lazy"
-                      className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-52"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                  </Link>
+                  </div>
                 ) : (
-                  <div className="flex h-48 items-center justify-center bg-primary/5 sm:h-52">
-                    <HiOutlineNewspaper className="h-16 w-16 text-primary/40" />
+                  <div className="flex h-44 items-center justify-center bg-primary/5 sm:h-48">
+                    <HiOutlineNewspaper className="h-12 w-12 text-primary/40" />
                   </div>
                 )}
 
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="p-4 sm:p-5">
 
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    {article.category && (
-                      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                        {article.category}
-                      </span>
-                    )}
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold text-primary">
+                      {article.category || 'Health & Wellness'}
+                    </span>
 
                     {article.publishAt && (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-tx-3">
-                        <HiOutlineCalendar className="h-4 w-4" />
+                      <span className="shrink-0 text-xs text-tx-3">
                         {formatDate(article.publishAt)}
                       </span>
                     )}
                   </div>
 
-                  <h2 className="text-lg font-semibold leading-snug text-tx-1 transition-colors group-hover:text-primary line-clamp-2">
-                    {article.title}
-                  </h2>
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="line-clamp-2 text-base font-semibold leading-snug text-tx-1 transition-colors group-hover:text-primary">
+                      {article.title}
+                    </h2>
 
-                  {article.excerpt && (
-                    <p className="mt-3 text-sm leading-6 text-tx-2 line-clamp-3">
-                      {article.excerpt}
-                    </p>
-                  )}
-
-                  <div className="mt-auto pt-5">
-
-                    {article.author && (
-                      <div className="mb-4 flex items-center gap-2 border-t border-border pt-4">
-                        <HiOutlineUser className="h-4 w-4 text-tx-3" />
-
-                        <span className="text-xs text-tx-3">
-                          By{' '}
-                          <span className="font-medium text-tx-2">
-                            {article.author}
-                          </span>
-                        </span>
-                      </div>
-                    )}
-
-                    <Link
-                      to={`/articles/${article.slug}`}
-                      className="inline-flex items-center gap-2 text-sm font-light rounded-lg px-2 py-1 text-white bg-primary transition-all hover:scale-90 hover:gap-3"
-                    >
-                      Read Article
-                    </Link>
-
+                    <HiOutlineArrowRight className="mt-1 h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
                   </div>
+
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-tx-3">
+                    {article.excerpt || article.content?.replace(/<[^>]*>/g, '')}
+                  </p>
+
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
+
 
           <Pagination
             currentPage={currentPage}
