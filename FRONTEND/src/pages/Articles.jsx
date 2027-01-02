@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   HiOutlineArrowRight,
-  HiOutlineCalendar,
-  HiOutlineUser,
   HiOutlineNewspaper,
   HiOutlineRefresh
 } from 'react-icons/hi'
@@ -235,9 +233,6 @@ const Articles = () => {
             onPageChange={handlePageChange}
           />
 
-          <p className="mt-4 text-center text-xs text-tx-3">
-            Page {currentPage} of {totalPages}
-          </p>
         </>
       )}
 
