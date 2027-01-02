@@ -197,4 +197,31 @@ const listPublishedArticles = async (req, res) => {
     }
 }
 
-export { listArticles, createArticle, updateArticle, deleteArticle, uploadArticleMedia, publishScheduledArticles, listPublishedArticles }
+const getPublishedArticleBySlug = async (req, res) => {
+    try {
+        await publishScheduledArticles()
+
+        const article = await articleModel.findOne({
+            slug: req.params.slug,
+            status: 'Published'
+        })
+
+        if (!article) {
+            return res.status(404).json({
+                success: false,
+                message: 'Article not found.'
+            })
+        }
+
+        res.json({ success: true, article })
+    } catch (error) {
+        console.error(error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Unable to load the article.'
+        })
+    }
+}
+
+export { listArticles, createArticle, updateArticle, deleteArticle, uploadArticleMedia, publishScheduledArticles, listPublishedArticles, getPublishedArticleBySlug }

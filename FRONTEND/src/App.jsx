@@ -14,6 +14,7 @@ import Appointment from './pages/Appointment'
 import Services from './pages/Services'
 import ServiceDetail from './pages/ServiceDetail'
 import Articles from './pages/Articles'
+import ArticleDetail from './pages/ArticleDetail'
 import FAQs from './pages/FAQs'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import Terms from './pages/Terms'
@@ -37,6 +38,7 @@ function App() {
           <Route path='/services' element={<Services />} />
           <Route path='/services/:slug' element={<ServiceDetail />} />
           <Route path='/articles' element={<Articles />} />
+          <Route path='/articles/:slug' element={<ArticleDetail />} />
           <Route path='/faqs' element={<FAQs />} />
           <Route path='/privacy-policy' element={<PrivacyPolicy />} />
           <Route path='/terms' element={<Terms />} />

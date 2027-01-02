@@ -9,3 +9,15 @@ export const fetchArticles = async () => {
 
     return data.articles
 }
+
+export const fetchArticleBySlug = async (slug) => {
+    const { data } = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}/api/user/articles/${encodeURIComponent(slug)}`
+    )
+
+    if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch article')
+    }
+
+    return data.article
+}
